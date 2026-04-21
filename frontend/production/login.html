@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход | Система учёта посещаемости</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #2A3F54 0%, #1ABB9C 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Helvetica Neue', Roboto, Arial, sans-serif;
+        }
+        .login-card {
+            max-width: 400px;
+            width: 100%;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        .login-header {
+            background: #2A3F54;
+            color: white;
+            padding: 30px 20px;
+            border-radius: 15px 15px 0 0;
+            text-align: center;
+        }
+        .login-header i {
+            font-size: 50px;
+            color: #1ABB9C;
+            margin-bottom: 15px;
+        }
+        .login-body {
+            padding: 30px;
+            background: white;
+            border-radius: 0 0 15px 15px;
+        }
+        .btn-login {
+            background: #1ABB9C;
+            border: none;
+            color: white;
+            padding: 12px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .btn-login:hover {
+            background: #16a085;
+            color: white;
+        }
+        .role-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .role-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .role-btn.active {
+            border-color: #1ABB9C;
+            background: #f0faf7;
+        }
+        .role-btn i {
+            display: block;
+            font-size: 20px;
+            margin-bottom: 5px;
+            color: #2A3F54;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="login-header">
+            <i class="fas fa-graduation-cap"></i>
+            <h3>Система учёта посещаемости</h3>
+            <p class="mb-0 opacity-75">Войдите в свой аккаунт</p>
+        </div>
+        
+        <div class="login-body">
+            <!-- Выбор роли -->
+            <div class="role-selector">
+                <div class="role-btn active" data-role="admin">
+                    <i class="fas fa-user-shield"></i>
+                    <span>Админ</span>
+                </div>
+                <div class="role-btn" data-role="teacher">
+                    <i class="fas fa-chalkboard-user"></i>
+                    <span>Преподаватель</span>
+                </div>
+                <div class="role-btn" data-role="student">
+                    <i class="fas fa-user-graduate"></i>
+                    <span>Студент</span>
+                </div>
+            </div>
+            
+            <form id="loginForm">
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                        <input type="email" class="form-control" id="email" placeholder="Введите email" required>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="password" class="form-label">Пароль</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                        <input type="password" class="form-control" id="password" placeholder="Введите пароль" required>
+                        <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="mb-3 form-check">
+                    <input type="checkbox" class="form-check-input" id="rememberMe">
+                    <label class="form-check-label" for="rememberMe">Запомнить меня</label>
+                </div>
+                
+                <button type="submit" class="btn btn-login w-100">
+                    <i class="fas fa-sign-in-alt me-2"></i>Войти
+                </button>
+            </form>
+            
+            <!-- Тестовые данные (для удобства) -->
+            <div class="mt-4">
+                <small class="text-muted d-block mb-2">Тестовые аккаунты:</small>
+                <div class="d-flex gap-2 flex-wrap">
+                    <button class="btn btn-sm btn-outline-secondary test-account" data-email="admin@example.com" data-password="admin123">
+                        <i class="fas fa-user-shield"></i> Админ
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary test-account" data-email="ivanov@example.com" data-password="teacher123">
+                        <i class="fas fa-chalkboard-user"></i> Преподаватель
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary test-account" data-email="petrov@example.com" data-password="student123">
+                        <i class="fas fa-user-graduate"></i> Студент
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Сообщение об ошибке -->
+            <div id="errorMessage" class="alert alert-danger mt-3 d-none"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://127.0.0.1:8001';
+        let selectedRole = 'admin';
+        
+        // Выбор роли
+        document.querySelectorAll('.role-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedRole = btn.dataset.role;
+            });
+        });
+        
+        // Показать/скрыть пароль
+        document.getElementById('togglePassword').addEventListener('click', () => {
+            const input = document.getElementById('password');
+            const icon = document.querySelector('#togglePassword i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        });
+        
+        // Тестовые аккаунты
+        document.querySelectorAll('.test-account').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.getElementById('email').value = btn.dataset.email;
+                document.getElementById('password').value = btn.dataset.password;
+            });
+        });
+        
+        // Отправка формы
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('errorMessage');
+            
+            errorDiv.classList.add('d-none');
+            
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    // Сохраняем токен и роль
+                    localStorage.setItem('access_token', data.access_token);
+                    localStorage.setItem('user_role', data.role);
+                    localStorage.setItem('user_id', data.user_id);
+                    
+                    // Перенаправляем на соответствующую страницу
+                    if (data.role === 'admin') {
+                        window.location.href = '/admin_dashboard.html';
+                    } else if (data.role === 'teacher') {
+                        window.location.href = '/teacher_dashboard.html';
+                    } else if (data.role === 'student') {
+                        window.location.href = '/student_dashboard.html';
+                    }
+                } else {
+                    errorDiv.textContent = data.detail || 'Неверный email или пароль';
+                    errorDiv.classList.remove('d-none');
+                }
+            } catch (error) {
+                errorDiv.textContent = 'Ошибка соединения с сервером';
+                errorDiv.classList.remove('d-none');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Пользователи | Система учёта посещаемости</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background: #f7f7f7; font-family: 'Helvetica Neue', Roboto, Arial, sans-serif; }
+        .main_container { display: flex; min-height: 100vh; }
+        .left_col { background: #2A3F54; width: 230px; min-height: 100vh; position: fixed; left: 0; top: 0; color: #E7E7E7; }
+        .left_col .site_title { color: #fff; font-size: 22px; padding: 15px 10px; display: block; text-decoration: none; }
+        .left_col .site_title i { border: 1px solid #1ABB9C; padding: 5px 8px; border-radius: 50%; margin-right: 10px; }
+        .left_col .profile { padding: 15px 10px; border-bottom: 1px solid #3A4F63; }
+        .left_col .profile_img { width: 40px; height: 40px; border-radius: 50%; background: #1ABB9C; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; float: left; margin-right: 10px; }
+        .left_col .profile_info h4 { margin: 0; font-size: 14px; color: #fff; }
+        .left_col .nav.side-menu { list-style: none; padding: 0; margin: 20px 0; }
+        .left_col .nav.side-menu li a { color: #E7E7E7; padding: 12px 15px; display: block; text-decoration: none; }
+        .left_col .nav.side-menu li a i { margin-right: 10px; width: 20px; }
+        .left_col .nav.side-menu li a:hover, .left_col .nav.side-menu li.active a { background: #1ABB9C; color: #fff; }
+        .right_col { margin-left: 230px; width: calc(100% - 230px); padding: 0; }
+        .top_nav { background: #EDEDED; padding: 10px 20px; border-bottom: 1px solid #D9DEE4; display: flex; justify-content: space-between; align-items: center; }
+        .page-content { padding: 20px; }
+        .x_panel { background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .x_title { padding: 15px 20px; border-bottom: 1px solid #E6E9ED; display: flex; justify-content: space-between; align-items: center; }
+        .x_content { padding: 20px; }
+        .table th { border-top: none; color: #2A3F54; font-weight: 600; }
+        .badge-admin { background: #1ABB9C; color: white; }
+        .badge-teacher { background: #3498DB; color: white; }
+        .badge-student { background: #F39C12; color: white; }
+        .badge-technician { background: #9B59B6; color: white; }
+        .filter-btn.active { background: #1ABB9C !important; color: white !important; border-color: #1ABB9C !important; }
+        .avatar-circle { width: 35px; height: 35px; background: #1ABB9C; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 14px; }
+    </style>
+</head>
+<body>
+<div class="main_container">
+    <aside class="left_col">
+        <a href="/admin_dashboard.html" class="site_title"><i class="fas fa-graduation-cap"></i> EduAttend</a>
+        <div class="profile clearfix">
+            <div class="profile_pic"><div class="profile_img">А</div></div>
+            <div class="profile_info"><span>Администратор</span><h4>Загрузка...</h4></div>
+        </div>
+        <ul class="nav side-menu">
+            <li><a href="/admin_dashboard.html"><i class="fas fa-tachometer-alt"></i> Дашборд</a></li>
+            <li class="active"><a href="/users.html"><i class="fas fa-users"></i> Пользователи</a></li>
+            <li><a href="#"><i class="fas fa-layer-group"></i> Группы</a></li>
+            <li><a href="#"><i class="fas fa-door-open"></i> Аудитории</a></li>
+            <li><a href="#"><i class="fas fa-calendar-alt"></i> Расписание</a></li>
+            <li><a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Выход</a></li>
+        </ul>
+    </aside>
+    <div class="right_col">
+        <div class="top_nav">
+            <div><h4 style="margin: 0; color: #2A3F54;"><i class="fas fa-users me-2"></i>Управление пользователями</h4></div>
+            <div>
+                <a href="/admin_dashboard.html" class="btn btn-sm btn-outline-secondary me-2"><i class="fas fa-arrow-left"></i> Назад</a>
+                <button class="btn btn-sm btn-success" onclick="showAddUserModal()"><i class="fas fa-plus"></i> Добавить</button>
+            </div>
+        </div>
+        <div class="page-content">
+            <div class="x_panel">
+                <div class="x_content">
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button class="btn btn-outline-secondary filter-btn active" data-role="all"><i class="fas fa-list"></i> Все</button>
+                        <button class="btn btn-outline-secondary filter-btn" data-role="admin"><i class="fas fa-user-shield"></i> Админы</button>
+                        <button class="btn btn-outline-secondary filter-btn" data-role="teacher"><i class="fas fa-chalkboard-user"></i> Преподаватели</button>
+                        <button class="btn btn-outline-secondary filter-btn" data-role="student"><i class="fas fa-user-graduate"></i> Студенты</button>
+                        <button class="btn btn-outline-secondary filter-btn" data-role="technician"><i class="fas fa-tools"></i> Техники</button>
+                        <div class="ms-auto"><input type="text" class="form-control" id="searchInput" placeholder="Поиск..."></div>
+                    </div>
+                </div>
+            </div>
+            <div class="x_panel">
+                <div class="x_title"><h2><i class="fas fa-table me-2"></i>Список пользователей</h2><span class="badge bg-secondary" id="userCount">0</span></div>
+                <div class="x_content">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead><tr><th>ID</th><th>Пользователь</th><th>Email</th><th>Роль</th><th>Статус</th><th>Действия</th></tr></thead>
+                            <tbody id="usersTableBody"><tr><td colspan="6" class="text-center text-muted">Загрузка...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно добавления -->
+<div class="modal fade" id="addUserModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #2A3F54; color: white;"><h5 class="modal-title"><i class="fas fa-user-plus me-2"></i>Добавить пользователя</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <form id="addUserForm">
+                    <div class="mb-3"><label class="form-label">Email <span class="text-danger">*</span></label><input type="email" class="form-control" id="newEmail" required></div>
+                    <div class="mb-3"><label class="form-label">Пароль <span class="text-danger">*</span></label><input type="password" class="form-control" id="newPassword" required minlength="6"></div>
+                    <div class="mb-3"><label class="form-label">Роль <span class="text-danger">*</span></label><select class="form-select" id="newRole" required><option value="">Выберите роль</option><option value="admin">Администратор</option><option value="teacher">Преподаватель</option><option value="student">Студент</option><option value="technician">Техник</option></select></div>
+                    <div id="profileFields" style="display: none;"><div class="mb-3"><label class="form-label">Имя</label><input type="text" class="form-control" id="newFirstName"></div><div class="mb-3"><label class="form-label">Фамилия</label><input type="text" class="form-control" id="newLastName"></div><div class="mb-3"><label class="form-label">Отчество</label><input type="text" class="form-control" id="newPatronymic"></div></div>
+                    <div id="groupField" style="display: none;"><div class="mb-3"><label class="form-label">Группа</label><select class="form-select" id="newGroup"><option value="">Загрузка групп...</option></select></div><div class="mb-3"><label class="form-label">Биометрия</label><input type="text" class="form-control" id="newBiometry" value="dummy_biometry"></div></div>
+                </form>
+                <div id="modalError" class="alert alert-danger d-none"></div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button><button type="button" class="btn btn-success" onclick="createUser()"><i class="fas fa-save me-1"></i>Создать</button></div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно редактирования -->
+<div class="modal fade" id="editUserModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #3498DB; color: white;"><h5 class="modal-title"><i class="fas fa-edit me-2"></i>Редактировать пользователя</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <form id="editUserForm">
+                    <input type="hidden" id="editUserId">
+                    <div class="mb-3"><label class="form-label">Email <span class="text-danger">*</span></label><input type="email" class="form-control" id="editEmail" required></div>
+                    <div class="mb-3"><label class="form-label">Пароль (оставьте пустым)</label><input type="password" class="form-control" id="editPassword" minlength="6"></div>
+                    <div class="mb-3"><label class="form-label">Роль</label><select class="form-select" id="editRole" required><option value="admin">Администратор</option><option value="teacher">Преподаватель</option><option value="student">Студент</option><option value="technician">Техник</option></select></div>
+                    <div class="mb-3"><div class="form-check"><input type="checkbox" class="form-check-input" id="editIsActive"><label class="form-check-label">Активен</label></div></div>
+                </form>
+                <div id="editModalError" class="alert alert-danger d-none"></div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button><button type="button" class="btn btn-primary" onclick="saveUserChanges()"><i class="fas fa-save me-1"></i>Сохранить</button></div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const API_BASE = 'http://127.0.0.1:8001';
+    let allUsers = [], currentFilter = 'all', groupsList = [], addModal, editModal;
+    const token = localStorage.getItem('access_token');
+    if (!token) window.location.href = '/login.html';
+    
+    document.addEventListener('DOMContentLoaded', () => {
+        addModal = new bootstrap.Modal(document.getElementById('addUserModal'));
+        editModal = new bootstrap.Modal(document.getElementById('editUserModal'));
+        loadGroups();
+        loadUsers();
+    });
+    
+    document.getElementById('logoutBtn').addEventListener('click', e => { e.preventDefault(); localStorage.removeItem('access_token'); window.location.href = '/login.html'; });
+    
+    async function authFetch(url, options = {}) {
+        const res = await fetch(url, { ...options, headers: { ...options.headers, 'Authorization': `Bearer ${token}` } });
+        if (res.status === 401) { localStorage.removeItem('access_token'); window.location.href = '/login.html'; }
+        return res;
+    }
+    
+    function getRoleName(r) { return { admin: 'Админ', teacher: 'Преподаватель', student: 'Студент', technician: 'Техник' }[r] || r; }
+    function getRoleBadgeClass(r) { return { admin: 'badge-admin', teacher: 'badge-teacher', student: 'badge-student', technician: 'badge-technician' }[r] || 'bg-secondary'; }
+    
+    async function loadUsers() {
+        try { const res = await authFetch(`${API_BASE}/admin/users?limit=1000`); allUsers = await res.json(); renderUsers(); document.getElementById('userCount').textContent = allUsers.length; } catch (e) {}
+    }
+    
+    function renderUsers() {
+        const tbody = document.getElementById('usersTableBody'), s = document.getElementById('searchInput').value.toLowerCase();
+        let f = allUsers.filter(u => (currentFilter === 'all' || u.role === currentFilter) && (!s || u.email.toLowerCase().includes(s) || (u.profile?.first_name||'').toLowerCase().includes(s) || (u.profile?.last_name||'').toLowerCase().includes(s)));
+        if (!f.length) { tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">Нет пользователей</td></tr>'; return; }
+        tbody.innerHTML = f.map(u => `<tr><td>#${u.id}</td><td><div class="d-flex align-items-center"><div class="avatar-circle me-2">${u.email.substring(0,2).toUpperCase()}</div><div><strong>${u.profile?`${u.profile.last_name||''} ${u.profile.first_name||''}`.trim()||u.email.split('@')[0]:u.email.split('@')[0]}</strong></div></div></td><td>${u.email}</td><td><span class="badge ${getRoleBadgeClass(u.role)}">${getRoleName(u.role)}</span></td><td>${u.is_active?'<span class="text-success"><i class="fas fa-circle"></i> Активен</span>':'<span class="text-muted">Неактивен</span>'}</td><td><button class="btn btn-sm btn-outline-primary" onclick="editUser(${u.id})"><i class="fas fa-edit"></i></button> <button class="btn btn-sm btn-outline-danger" onclick="deleteUser(${u.id})"><i class="fas fa-trash"></i></button></td></tr>`).join('');
+    }
+    
+    document.querySelectorAll('.filter-btn').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('.filter-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); currentFilter = b.dataset.role; renderUsers(); }));
+    document.getElementById('searchInput').addEventListener('input', renderUsers);
+    
+    async function loadGroups() { try { const r = await authFetch(`${API_BASE}/admin/groups?limit=100`); groupsList = await r.json(); const opts = '<option value="">Выберите группу</option>' + groupsList.map(g => `<option value="${g.id}">${g.name}</option>`).join(''); if (document.getElementById('newGroup')) document.getElementById('newGroup').innerHTML = opts; if (document.getElementById('editGroup')) document.getElementById('editGroup').innerHTML = opts; } catch (e) {} }
+    
+    document.getElementById('newRole').addEventListener('change', e => { const r = e.target.value; document.getElementById('profileFields').style.display = (r==='teacher'||r==='student'||r==='technician')?'block':'none'; document.getElementById('groupField').style.display = r==='student'?'block':'none'; });
+    
+    window.createUser = async () => {
+        const email = document.getElementById('newEmail').value, password = document.getElementById('newPassword').value, role = document.getElementById('newRole').value;
+        if (!email || !password || !role) return alert('Заполните обязательные поля');
+        try {
+            const u = await (await authFetch(`${API_BASE}/admin/users`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password, role, is_active: true }) })).json();
+            if (role === 'teacher') await authFetch(`${API_BASE}/admin/teachers`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: u.id, first_name: document.getElementById('newFirstName').value, last_name: document.getElementById('newLastName').value, patronymic_name: document.getElementById('newPatronymic').value }) });
+            else if (role === 'student') await authFetch(`${API_BASE}/admin/students`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: u.id, first_name: document.getElementById('newFirstName').value, last_name: document.getElementById('newLastName').value, patronymic_name: document.getElementById('newPatronymic').value, group_id: parseInt(document.getElementById('newGroup').value), biometry: document.getElementById('newBiometry').value }) });
+            addModal.hide(); document.getElementById('addUserForm').reset(); loadUsers();
+        } catch (e) { alert('Ошибка создания'); }
+    };
+    
+    window.editUser = async (id) => {
+        try {
+            const d = await (await authFetch(`${API_BASE}/admin/users/${id}`)).json();
+            document.getElementById('editUserId').value = d.user.id;
+            document.getElementById('editEmail').value = d.user.email;
+            document.getElementById('editRole').value = d.user.role;
+            document.getElementById('editIsActive').checked = d.user.is_active;
+            if (d.profile) { document.getElementById('editFirstName').value = d.profile.first_name || ''; document.getElementById('editLastName').value = d.profile.last_name || ''; document.getElementById('editPatronymic').value = d.profile.patronymic_name || ''; }
+            editModal.show();
+        } catch (e) { alert('Ошибка загрузки'); }
+    };
+    
+    window.saveUserChanges = async () => {
+        const id = document.getElementById('editUserId').value, email = document.getElementById('editEmail').value, pwd = document.getElementById('editPassword').value, active = document.getElementById('editIsActive').checked;
+        try {
+            const data = { email, is_active: active }; if (pwd) data.password = pwd;
+            await authFetch(`${API_BASE}/admin/users/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+            editModal.hide(); loadUsers();
+        } catch (e) { alert('Ошибка сохранения'); }
+    };
+    
+    window.deleteUser = async (id) => { if (confirm(`Удалить пользователя #${id}?`)) { try { await authFetch(`${API_BASE}/admin/users/${id}`, { method: 'DELETE' }); loadUsers(); } catch (e) { alert('Ошибка удаления'); } } };
+    
+    window.showAddUserModal = () => { document.getElementById('addUserForm').reset(); addModal.show(); };
+</script>
+</body>
+</html>

@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Админ-панель | Система учёта посещаемости</title>
+    
+    <!-- Bootstrap 5 + Font Awesome (те же, что в Gentelella) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <style>
+        /* Стили в духе Gentelella */
+        body {
+            background: #f7f7f7;
+            font-family: 'Helvetica Neue', Roboto, Arial, sans-serif;
+        }
+        .main_container {
+            display: flex;
+            min-height: 100vh;
+        }
+        /* Боковое меню */
+        .left_col {
+            background: #2A3F54;
+            width: 230px;
+            min-height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            color: #E7E7E7;
+        }
+        .left_col .navbar {
+            margin-bottom: 0;
+        }
+        .left_col .site_title {
+            color: #fff;
+            font-size: 22px;
+            font-weight: 400;
+            padding: 15px 10px;
+            display: block;
+            text-decoration: none;
+        }
+        .left_col .site_title i {
+            border: 1px solid #1ABB9C;
+            padding: 5px 8px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        .left_col .profile {
+            padding: 15px 10px;
+            border-bottom: 1px solid #3A4F63;
+        }
+        .left_col .profile_pic {
+            float: left;
+            margin-right: 10px;
+        }
+        .left_col .profile_img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+        }
+        .left_col .profile_info {
+            color: #E7E7E7;
+        }
+        .left_col .profile_info h4 {
+            margin: 0;
+            font-size: 14px;
+            color: #fff;
+        }
+        .left_col .main_menu {
+            padding: 10px 0;
+        }
+        .left_col .nav.side-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .left_col .nav.side-menu li {
+            position: relative;
+        }
+        .left_col .nav.side-menu li a {
+            color: #E7E7E7;
+            padding: 12px 15px;
+            display: block;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .left_col .nav.side-menu li a i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        .left_col .nav.side-menu li a:hover,
+        .left_col .nav.side-menu li.active a {
+            background: #1ABB9C;
+            color: #fff;
+        }
+        .left_col .nav.side-menu li ul {
+            list-style: none;
+            padding-left: 30px;
+            background: #1E2E3D;
+        }
+        .left_col .nav.side-menu li ul li a {
+            padding: 8px 15px;
+            font-size: 13px;
+        }
+        .left_col .sidebar-footer {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            padding: 10px;
+            background: #1E2E3D;
+            display: flex;
+            justify-content: space-around;
+        }
+        .left_col .sidebar-footer a {
+            color: #E7E7E7;
+        }
+        
+        /* Правая часть */
+        .right_col {
+            margin-left: 230px;
+            width: calc(100% - 230px);
+            padding: 0;
+        }
+        /* Верхняя панель */
+        .top_nav {
+            background: #EDEDED;
+            padding: 10px 20px;
+            border-bottom: 1px solid #D9DEE4;
+        }
+        .nav_menu {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav_menu .nav-toggle {
+            font-size: 20px;
+            color: #2A3F54;
+        }
+        .nav_menu .user-profile img {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        /* Карточки статистики */
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            height: 100%;
+        }
+        .stat-card .icon {
+            font-size: 40px;
+            color: #1ABB9C;
+        }
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2A3F54;
+        }
+        .stat-card .label {
+            color: #73879C;
+            font-size: 14px;
+        }
+        
+        /* Панели Gentelella */
+        .x_panel {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .x_title {
+            padding: 15px 20px;
+            border-bottom: 1px solid #E6E9ED;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .x_title h2 {
+            margin: 0;
+            font-size: 18px;
+            color: #2A3F54;
+        }
+        .x_content {
+            padding: 20px;
+        }
+        
+        /* Таблицы */
+        .table {
+            margin-bottom: 0;
+        }
+        .table th {
+            border-top: none;
+            color: #2A3F54;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        .badge-success {
+            background: #1ABB9C;
+            color: white;
+        }
+        .badge-warning {
+            background: #F39C12;
+            color: white;
+        }
+        .badge-danger {
+            background: #E74C3C;
+            color: white;
+        }
+        
+        /* Футер */
+        footer {
+            padding: 15px 20px;
+            color: #73879C;
+            border-top: 1px solid #D9DEE4;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="main_container">
+    <!-- Левое меню -->
+    <aside class="left_col">
+        <div class="navbar">
+            <a href="#" class="site_title">
+                <i class="fas fa-graduation-cap"></i> 
+                <span>EduAttend</span>
+            </a>
+        </div>
+        
+        <div class="profile clearfix">
+            <div class="profile_pic">
+                <img src="https://via.placeholder.com/40" alt="Admin" class="profile_img">
+            </div>
+            <div class="profile_info">
+                <span>Администратор</span>
+                <h4>Иванов И.И.</h4>
+            </div>
+        </div>
+        
+        <div class="main_menu">
+            <ul class="nav side-menu">
+                <li class="active">
+                    <a href="admin_dashboard.html">
+                        <i class="fas fa-tachometer-alt"></i> Дашборд
+                    </a>
+                </li>
+                <li>
+                    <a href="#">
+                        <i class="fas fa-users"></i> Пользователи
+                        <span class="fas fa-chevron-down"></span>
+                    </a>
+                    <ul class="nav child_menu" style="display: none;">
+                        <li><a href="#">Все пользователи</a></li>
+                        <li><a href="#">Преподаватели</a></li>
+                        <li><a href="#">Студенты</a></li>
+                        <li><a href="#">Техники</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <a href="#">
+                        <i class="fas fa-layer-group"></i> Группы
+                    </a>
+                </li>
+                <li>
+                    <a href="#">
+                        <i class="fas fa-door-open"></i> Аудитории
+                    </a>
+                </li>
+                <li>
+                    <a href="#">
+                        <i class="fas fa-calendar-alt"></i> Расписание
+                    </a>
+                </li>
+                <li>
+                    <a href="#">
+                        <i class="fas fa-microchip"></i> Терминалы
+                    </a>
+                </li>
+                <li>
+                    <a href="#">
+                        <i class="fas fa-chart-bar"></i> Отчёты
+                    </a>
+                </li>
+            </ul>
+        </div>
+        
+        <div class="sidebar-footer">
+            <a href="#"><i class="fas fa-cog"></i></a>
+            <a href="#"><i class="fas fa-expand"></i></a>
+            <a href="#"><i class="fas fa-sign-out-alt"></i></a>
+        </div>
+    </aside>
+    
+    <!-- Правая часть -->
+    <div class="right_col">
+        <!-- Верхняя панель -->
+        <div class="top_nav">
+            <div class="nav_menu">
+                <div class="nav-toggle">
+                    <i class="fas fa-bars"></i>
+                </div>
+                <div class="user-profile">
+                    <img src="https://via.placeholder.com/30" alt="">
+                    <span>Иванов И.И.</span>
+                    <i class="fas fa-chevron-down ms-2"></i>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Основной контент -->
+        <div style="padding: 20px;">
+            <div class="page-title">
+                <h3>Дашборд администратора</h3>
+                <p class="text-muted">Система учёта посещаемости • <span id="current-date"></span></p>
+            </div>
+            
+            <!-- Карточки статистики -->
+            <div class="row">
+                <div class="col-lg-3 col-md-6 col-sm-6">
+                    <div class="stat-card d-flex align-items-center">
+                        <div class="icon me-3">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
+                        <div>
+                            <div class="value" id="total-students">0</div>
+                            <div class="label">Всего студентов</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 col-sm-6">
+                    <div class="stat-card d-flex align-items-center">
+                        <div class="icon me-3">
+                            <i class="fas fa-chalkboard-user"></i>
+                        </div>
+                        <div>
+                            <div class="value" id="total-teachers">0</div>
+                            <div class="label">Преподавателей</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 col-sm-6">
+                    <div class="stat-card d-flex align-items-center">
+                        <div class="icon me-3">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div>
+                            <div class="value" id="total-groups">0</div>
+                            <div class="label">Учебных групп</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 col-sm-6">
+                    <div class="stat-card d-flex align-items-center">
+                        <div class="icon me-3">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div>
+                            <div class="value" id="attendance-today">0%</div>
+                            <div class="label">Посещаемость сегодня</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Последние отметки посещаемости -->
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="x_panel">
+                        <div class="x_title">
+                            <h2><i class="fas fa-history me-2"></i>Последние отметки о посещаемости</h2>
+                            <a href="#" class="text-primary">Все записи <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                        <div class="x_content">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Студент</th>
+                                            <th>Группа</th>
+                                            <th>Занятие</th>
+                                            <th>Время</th>
+                                            <th>Статус</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recent-attendance">
+                                        <tr>
+                                            <td colspan="5" class="text-center text-muted">Загрузка данных...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Расписание на сегодня -->
+                <div class="col-lg-4">
+                    <div class="x_panel">
+                        <div class="x_title">
+                            <h2><i class="fas fa-calendar-day me-2"></i>Расписание на сегодня</h2>
+                        </div>
+                        <div class="x_content">
+                            <div id="today-schedule">
+                                <p class="text-muted text-center">Загрузка расписания...</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Быстрые действия -->
+                    <div class="x_panel">
+                        <div class="x_title">
+                            <h2><i class="fas fa-bolt me-2"></i>Быстрые действия</h2>
+                        </div>
+                        <div class="x_content">
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-success">
+                                    <i class="fas fa-user-plus me-2"></i>Добавить студента
+                                </button>
+                                <button class="btn btn-primary">
+                                    <i class="fas fa-calendar-plus me-2"></i>Создать занятие
+                                </button>
+                                <button class="btn btn-info">
+                                    <i class="fas fa-file-export me-2"></i>Экспорт отчёта
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- График посещаемости за неделю -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="x_panel">
+                        <div class="x_title">
+                            <h2><i class="fas fa-chart-line me-2"></i>Посещаемость за последние 7 дней</h2>
+                        </div>
+                        <div class="x_content">
+                            <div style="height: 200px; background: #f8f9fa; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                                <p class="text-muted">
+                                    <i class="fas fa-chart-bar fa-2x mb-2"></i><br>
+                                    График будет подключён позже через API
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Футер -->
+        <footer>
+            <div class="float-end">
+                Система учёта посещаемости • Администратор
+            </div>
+            <div class="clearfix"></div>
+        </footer>
+    </div>
+</div>
+
+<!-- Скрипты -->
+<script>
+    (function() {
+        // Установка текущей даты
+        const dateEl = document.getElementById('current-date');
+        if (dateEl) {
+            dateEl.textContent = new Date().toLocaleDateString('ru-RU', {
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+            });
+        }
+        
+        // ВРЕМЕННЫЕ ДАННЫЕ (позже заменим на API)
+        const mockData = {
+            totalStudents: 156,
+            totalTeachers: 12,
+            totalGroups: 8,
+            attendanceToday: 87,
+            recentAttendance: [
+                { student: 'Петров А.С.', group: 'ИС-31', lesson: 'Базы данных', time: '10:15', status: 'present' },
+                { student: 'Смирнова Е.В.', group: 'ИС-32', lesson: 'Программирование', time: '10:20', status: 'late' },
+                { student: 'Козлов Д.А.', group: 'ИС-31', lesson: 'Базы данных', time: '10:22', status: 'present' },
+                { student: 'Новикова М.И.', group: 'ИВТ-41', lesson: 'Сети', time: '11:05', status: 'absent' },
+                { student: 'Морозов В.П.', group: 'ИС-32', lesson: 'Программирование', time: '11:15', status: 'present' },
+            ],
+            todaySchedule: [
+                { time: '09:00-10:30', name: 'Базы данных', room: '305', group: 'ИС-31', teacher: 'Иванов И.И.' },
+                { time: '10:45-12:15', name: 'Программирование', room: '401', group: 'ИС-32', teacher: 'Петров П.П.' },
+                { time: '12:30-14:00', name: 'Компьютерные сети', room: '210', group: 'ИВТ-41', teacher: 'Сидоров С.С.' },
+                { time: '14:15-15:45', name: 'Web-разработка', room: '308', group: 'ИС-41', teacher: 'Смирнова Е.В.' },
+            ]
+        };
+        
+        // Заполнение карточек статистики
+        document.getElementById('total-students').textContent = mockData.totalStudents;
+        document.getElementById('total-teachers').textContent = mockData.totalTeachers;
+        document.getElementById('total-groups').textContent = mockData.totalGroups;
+        document.getElementById('attendance-today').textContent = mockData.attendanceToday + '%';
+        
+        // Заполнение таблицы последних отметок
+        const tbody = document.getElementById('recent-attendance');
+        if (tbody) {
+            tbody.innerHTML = '';
+            mockData.recentAttendance.forEach(item => {
+                const row = document.createElement('tr');
+                let statusBadge = '';
+                if (item.status === 'present') statusBadge = '<span class="badge badge-success">Присутствует</span>';
+                else if (item.status === 'late') statusBadge = '<span class="badge badge-warning">Опоздание</span>';
+                else statusBadge = '<span class="badge badge-danger">Отсутствует</span>';
+                
+                row.innerHTML = `
+                    <td>${item.student}</td>
+                    <td>${item.group}</td>
+                    <td>${item.lesson}</td>
+                    <td>${item.time}</td>
+                    <td>${statusBadge}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        // Заполнение расписания на сегодня
+        const scheduleDiv = document.getElementById('today-schedule');
+        if (scheduleDiv) {
+            scheduleDiv.innerHTML = '';
+            mockData.todaySchedule.forEach(item => {
+                scheduleDiv.innerHTML += `
+                    <div class="mb-3 pb-2 border-bottom">
+                        <div class="fw-bold">${item.time}</div>
+                        <div>${item.name}</div>
+                        <small class="text-muted">
+                            <i class="fas fa-door-open me-1"></i>Ауд. ${item.room} • 
+                            <i class="fas fa-users me-1"></i>${item.group} • 
+                            <i class="fas fa-user me-1"></i>${item.teacher}
+                        </small>
+                    </div>
+                `;
+            });
+        }
+   })();
+</script>
+</body>
+</html>

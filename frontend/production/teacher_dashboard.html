@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Преподаватель | Система учёта посещаемости</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background: #f7f7f7; font-family: 'Helvetica Neue', Roboto, Arial, sans-serif; }
+        .main_container { display: flex; min-height: 100vh; }
+        .left_col { background: #2A3F54; width: 230px; min-height: 100vh; position: fixed; left: 0; top: 0; color: #E7E7E7; }
+        .left_col .site_title { color: #fff; font-size: 22px; padding: 15px 10px; display: block; text-decoration: none; }
+        .left_col .site_title i { border: 1px solid #1ABB9C; padding: 5px 8px; border-radius: 50%; margin-right: 10px; }
+        .left_col .profile { padding: 15px 10px; border-bottom: 1px solid #3A4F63; }
+        .left_col .profile_img { width: 40px; height: 40px; border-radius: 50%; background: #1ABB9C; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; float: left; margin-right: 10px; }
+        .left_col .profile_info h4 { margin: 0; font-size: 14px; color: #fff; }
+        .left_col .nav.side-menu { list-style: none; padding: 0; margin: 20px 0; }
+        .left_col .nav.side-menu li a { color: #E7E7E7; padding: 12px 15px; display: block; text-decoration: none; }
+        .left_col .nav.side-menu li a i { margin-right: 10px; width: 20px; }
+        .left_col .nav.side-menu li a:hover, .left_col .nav.side-menu li.active a { background: #1ABB9C; color: #fff; }
+        .right_col { margin-left: 230px; width: calc(100% - 230px); padding: 0; }
+        .top_nav { background: #EDEDED; padding: 10px 20px; border-bottom: 1px solid #D9DEE4; display: flex; justify-content: space-between; align-items: center; }
+        .page-content { padding: 20px; }
+        .x_panel { background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .x_title { padding: 15px 20px; border-bottom: 1px solid #E6E9ED; display: flex; justify-content: space-between; align-items: center; }
+        .x_content { padding: 20px; }
+        .stat-card { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); display: flex; align-items: center; }
+        .stat-card .icon { font-size: 40px; color: #1ABB9C; margin-right: 15px; }
+        .stat-card .value { font-size: 32px; font-weight: bold; color: #2A3F54; }
+        .group-btn { margin: 5px; }
+        .group-btn.active { background: #1ABB9C !important; color: white !important; }
+        .student-row { cursor: pointer; }
+        .student-row:hover { background: #f8f9fa; }
+        .attendance-present { color: #1ABB9C; font-weight: bold; }
+        .attendance-absent { color: #E74C3C; }
+        .attendance-late { color: #F39C12; }
+    </style>
+</head>
+<body>
+<div class="main_container">
+    <aside class="left_col">
+        <a href="/teacher_dashboard.html" class="site_title"><i class="fas fa-chalkboard-user"></i> EduAttend</a>
+        <div class="profile clearfix">
+            <div class="profile_pic"><div class="profile_img" id="teacherInitials">П</div></div>
+            <div class="profile_info"><span>Преподаватель</span><h4 id="teacherName">Загрузка...</h4></div>
+        </div>
+        <ul class="nav side-menu">
+            <li class="active"><a href="/teacher_dashboard.html"><i class="fas fa-tachometer-alt"></i> Дашборд</a></li>
+            <li><a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Выход</a></li>
+        </ul>
+    </aside>
+    <div class="right_col">
+        <div class="top_nav">
+            <div><h4 style="margin: 0; color: #2A3F54;"><i class="fas fa-chalkboard-user me-2"></i>Панель преподавателя</h4></div>
+            <div><span id="currentDate"></span></div>
+        </div>
+        <div class="page-content">
+            <!-- Карточки статистики -->
+            <div class="row mb-4">
+                <div class="col-md-4"><div class="stat-card"><div class="icon"><i class="fas fa-users"></i></div><div><div class="value" id="totalGroups">0</div><div class="text-muted">Мои группы</div></div></div></div>
+                <div class="col-md-4"><div class="stat-card"><div class="icon"><i class="fas fa-user-graduate"></i></div><div><div class="value" id="totalStudents">0</div><div class="text-muted">Всего студентов</div></div></div></div>
+                <div class="col-md-4"><div class="stat-card"><div class="icon"><i class="fas fa-calendar-check"></i></div><div><div class="value" id="todayLessons">0</div><div class="text-muted">Занятий сегодня</div></div></div></div>
+            </div>
+            
+            <div class="row">
+                <!-- Мои группы -->
+                <div class="col-md-4">
+                    <div class="x_panel">
+                        <div class="x_title"><h2><i class="fas fa-layer-group me-2"></i>Мои группы</h2></div>
+                        <div class="x_content" id="groupsList"><p class="text-muted text-center">Загрузка...</p></div>
+                    </div>
+                </div>
+                
+                <!-- Студенты выбранной группы -->
+                <div class="col-md-8">
+                    <div class="x_panel">
+                        <div class="x_title"><h2><i class="fas fa-user-graduate me-2"></i>Студенты группы: <span id="selectedGroupName">—</span></h2></div>
+                        <div class="x_content">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead><tr><th>Фамилия Имя</th><th>Email</th><th>Посещаемость</th><th>Действия</th></tr></thead>
+                                    <tbody id="studentsList"><tr><td colspan="4" class="text-center text-muted">Выберите группу</td></tr></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Расписание на сегодня -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="x_panel">
+                        <div class="x_title"><h2><i class="fas fa-calendar-day me-2"></i>Моё расписание на сегодня</h2></div>
+                        <div class="x_content" id="todaySchedule"><p class="text-muted text-center">Загрузка...</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно отметки посещаемости -->
+<div class="modal fade" id="attendanceModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #1ABB9C; color: white;">
+                <h5 class="modal-title"><i class="fas fa-clipboard-check me-2"></i>Отметить посещаемость</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="attendanceStudentId">
+                <p><strong>Студент:</strong> <span id="attendanceStudentName"></span></p>
+                <div class="mb-3">
+                    <label class="form-label">Выберите занятие</label>
+                    <select class="form-select" id="attendanceLessonId">
+                        <option value="">Загрузка занятий...</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Статус</label>
+                    <select class="form-select" id="attendanceStatus">
+                        <option value="present">Присутствует</option>
+                        <option value="absent">Отсутствует</option>
+                        <option value="late">Опоздание</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-success" onclick="saveAttendance()">
+                    <i class="fas fa-save me-1"></i>Сохранить
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const API_BASE = 'http://127.0.0.1:8001';
+    let teacherProfile = null, groups = [], selectedGroupId = null, lessons = [];
+    const token = localStorage.getItem('access_token');
+    if (!token) window.location.href = '/login.html';
+    
+    document.getElementById('currentDate').textContent = new Date().toLocaleDateString('ru-RU', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    document.getElementById('logoutBtn').addEventListener('click', e => { e.preventDefault(); localStorage.removeItem('access_token'); window.location.href = '/login.html'; });
+    
+    async function authFetch(url, options = {}) {
+        const res = await fetch(url, { ...options, headers: { ...options.headers, 'Authorization': `Bearer ${token}` } });
+        if (res.status === 401) { localStorage.removeItem('access_token'); window.location.href = '/login.html'; }
+        return res;
+    }
+    
+    async function loadProfile() {
+        try {
+            const res = await authFetch(`${API_BASE}/teacher/profile`);
+            teacherProfile = await res.json();
+            document.getElementById('teacherName').textContent = `${teacherProfile.last_name} ${teacherProfile.first_name}`;
+            document.getElementById('teacherInitials').textContent = teacherProfile.last_name.charAt(0);
+            loadGroups();
+            loadTodaySchedule();
+        } catch (e) { console.error('Ошибка профиля:', e); }
+    }
+    
+    async function loadGroups() {
+        try {
+            const res = await authFetch(`${API_BASE}/teacher/groups`);
+            groups = await res.json();
+            document.getElementById('totalGroups').textContent = groups.length;
+            
+            const container = document.getElementById('groupsList');
+            if (!groups.length) { container.innerHTML = '<p class="text-muted text-center">Нет групп</p>'; return; }
+            
+            container.innerHTML = groups.map(g => `<button class="btn btn-outline-primary group-btn w-100 mb-2" onclick="selectGroup(${g.group_id}, '${g.group_name}')"><i class="fas fa-users me-2"></i>${g.group_name} <span class="badge bg-secondary ms-2">${g.students_count}</span></button>`).join('');
+            
+            let total = 0; groups.forEach(g => total += g.students_count);
+            document.getElementById('totalStudents').textContent = total;
+            
+            if (groups.length > 0) selectGroup(groups[0].group_id, groups[0].group_name);
+        } catch (e) { console.error('Ошибка групп:', e); }
+    }
+    
+    async function selectGroup(groupId, groupName) {
+        selectedGroupId = groupId;
+        document.getElementById('selectedGroupName').textContent = groupName;
+        document.querySelectorAll('.group-btn').forEach(b => b.classList.remove('active'));
+        event?.target?.closest('button')?.classList.add('active');
+        
+        try {
+            const res = await authFetch(`${API_BASE}/teacher/groups/${groupId}/students`);
+            const students = await res.json();
+            const tbody = document.getElementById('studentsList');
+            if (!students.length) { tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">Нет студентов</td></tr>'; return; }
+            
+            tbody.innerHTML = students.map(s => {
+                const attendance = s.attendance_summary || { present: 0, total: 0 };
+                const percent = attendance.total ? Math.round(attendance.present / attendance.total * 100) : 0;
+                return `<tr class="student-row">
+                    <td>${s.last_name} ${s.first_name} ${s.patronymic_name || ''}</td>
+                    <td>${s.user?.email || '—'}</td>
+                    <td><span class="${percent >= 80 ? 'attendance-present' : (percent >= 50 ? 'attendance-late' : 'attendance-absent')}">${percent}%</span></td>
+                    <td><button class="btn btn-sm btn-outline-primary" onclick="openAttendanceModal(${s.id}, '${s.last_name} ${s.first_name}')"><i class="fas fa-clipboard-check"></i> Отметить</button></td>
+                </tr>`;
+            }).join('');
+        } catch (e) { console.error('Ошибка студентов:', e); }
+    }
+    
+    async function loadTodaySchedule() {
+        try {
+            const today = new Date().toISOString().split('T')[0];
+            const res = await authFetch(`${API_BASE}/teacher/lessons?date=${today}`);
+            lessons = await res.json();
+            document.getElementById('todayLessons').textContent = lessons.length;
+            
+            const container = document.getElementById('todaySchedule');
+            if (!lessons.length) { container.innerHTML = '<p class="text-muted text-center">Нет занятий на сегодня</p>'; return; }
+            
+            container.innerHTML = lessons.map(l => `<div class="border rounded p-3 mb-2"><div class="fw-bold">Пара ${l.lesson_number}: ${l.name}</div><div class="text-muted"><i class="fas fa-door-open me-1"></i>Ауд. ${l.room?.name || '—'} • <i class="fas fa-users me-1"></i>${l.groups.map(g => g.name).join(', ')}</div><button class="btn btn-sm btn-outline-success mt-2" onclick="openLessonAttendance(${l.lesson_id}, '${l.name}')"><i class="fas fa-users"></i> Отметить группу</button></div>`).join('');
+        } catch (e) { console.error('Ошибка расписания:', e); }
+    }
+    
+    window.openAttendanceModal = async (studentId, studentName) => {
+    document.getElementById('attendanceStudentId').value = studentId;
+    document.getElementById('attendanceStudentName').textContent = studentName;
+    
+    // Загружаем занятия преподавателя на сегодня
+    const select = document.getElementById('attendanceLessonId');
+    select.innerHTML = '<option value="">Загрузка...</option>';
+    
+    try {
+        const today = new Date().toISOString().split('T')[0];
+        const res = await authFetch(`${API_BASE}/teacher/lessons?date=${today}`);
+        const lessons = await res.json();
+        
+        if (lessons.length === 0) {
+            select.innerHTML = '<option value="">Нет занятий на сегодня</option>';
+        } else {
+            select.innerHTML = lessons.map(l => 
+                `<option value="${l.lesson_id}">Пара ${l.lesson_number}: ${l.name} (${l.room?.name || '—'})</option>`
+            ).join('');
+        }
+    } catch (e) {
+        select.innerHTML = '<option value="">Ошибка загрузки</option>';
+    }
+    
+    new bootstrap.Modal(document.getElementById('attendanceModal')).show();
+};
+    
+    window.openLessonAttendance = (lessonId, lessonName) => {
+        document.getElementById('attendanceLessonId').value = lessonId;
+        document.getElementById('attendanceLessonName').textContent = lessonName;
+        document.getElementById('attendanceStudentId').value = '';
+        document.getElementById('attendanceStudentName').textContent = 'Выберите студента';
+        new bootstrap.Modal(document.getElementById('attendanceModal')).show();
+    };
+    
+    window.saveAttendance = async () => {
+    const studentId = document.getElementById('attendanceStudentId').value;
+    const lessonId = document.getElementById('attendanceLessonId').value;
+    const status = document.getElementById('attendanceStatus').value;
+    
+    if (!studentId) { alert('Выберите студента'); return; }
+    if (!lessonId) { alert('Выберите занятие'); return; }
+    
+    try {
+        // Правильный формат — массив объектов в теле запроса
+        const response = await authFetch(`${API_BASE}/teacher/lessons/${lessonId}/attendance`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify([
+                { student_id: parseInt(studentId), lesson_id: parseInt(lessonId), status: status }
+            ])
+        });
+        
+        if (response.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('attendanceModal')).hide();
+            alert('Посещаемость отмечена!');
+            if (selectedGroupId) selectGroup(selectedGroupId, document.getElementById('selectedGroupName').textContent);
+        } else {
+            const err = await response.text();
+            console.error('Ошибка:', err);
+            alert('Ошибка при сохранении');
+        }
+    } catch (e) {
+        console.error('Ошибка:', e);
+        alert('Ошибка соединения');
+    }
+};
+    
+    loadProfile();
+</script>
+</body>
+</html>
