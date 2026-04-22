@@ -6,13 +6,17 @@ venv/
 .env
 *.db
 *.sqlite3
-# Frontend
+backend/test.db
+
+#Frontend
 node_modules/
 dist/
 .vite/
-# IDE
+
+#IDE
 .vscode/
 .idea/
-# OS
+
+#OS
 .DS_Store
 Thumbs.db

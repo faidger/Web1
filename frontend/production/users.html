@@ -45,9 +45,9 @@
         <ul class="nav side-menu">
             <li><a href="/admin_dashboard.html"><i class="fas fa-tachometer-alt"></i> Дашборд</a></li>
             <li class="active"><a href="/users.html"><i class="fas fa-users"></i> Пользователи</a></li>
-            <li><a href="#"><i class="fas fa-layer-group"></i> Группы</a></li>
-            <li><a href="#"><i class="fas fa-door-open"></i> Аудитории</a></li>
-            <li><a href="#"><i class="fas fa-calendar-alt"></i> Расписание</a></li>
+            <li><a href="/groups.html"><i class="fas fa-layer-group"></i> Группы</a></li>
+            <li><a href="/schedule.html"><i class="fas fa-calendar-alt"></i> Расписание</a></li>
+            <li><a href="/rooms.html"><i class="fas fa-door-open"></i> Аудитории</a></li>
             <li><a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Выход</a></li>
         </ul>
     </aside>
@@ -166,7 +166,7 @@
     document.querySelectorAll('.filter-btn').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('.filter-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); currentFilter = b.dataset.role; renderUsers(); }));
     document.getElementById('searchInput').addEventListener('input', renderUsers);
     
-    async function loadGroups() { try { const r = await authFetch(`${API_BASE}/admin/groups?limit=100`); groupsList = await r.json(); const opts = '<option value="">Выберите группу</option>' + groupsList.map(g => `<option value="${g.id}">${g.name}</option>`).join(''); if (document.getElementById('newGroup')) document.getElementById('newGroup').innerHTML = opts; if (document.getElementById('editGroup')) document.getElementById('editGroup').innerHTML = opts; } catch (e) {} }
+    async function loadGroups() { try { const r = await authFetch(`${API_BASE}/admin/groups?limit=100`); groupsList = await r.json(); const opts = '<option value="">Выберите группу</option>' + groupsList.map(g => `<option value="${g.id}">${g.name}</option>`).join(''); if (document.getElementById('newGroup')) document.getElementById('newGroup').innerHTML = opts; } catch (e) {} }
     
     document.getElementById('newRole').addEventListener('change', e => { const r = e.target.value; document.getElementById('profileFields').style.display = (r==='teacher'||r==='student'||r==='technician')?'block':'none'; document.getElementById('groupField').style.display = r==='student'?'block':'none'; });
     
@@ -188,7 +188,6 @@
             document.getElementById('editEmail').value = d.user.email;
             document.getElementById('editRole').value = d.user.role;
             document.getElementById('editIsActive').checked = d.user.is_active;
-            if (d.profile) { document.getElementById('editFirstName').value = d.profile.first_name || ''; document.getElementById('editLastName').value = d.profile.last_name || ''; document.getElementById('editPatronymic').value = d.profile.patronymic_name || ''; }
             editModal.show();
         } catch (e) { alert('Ошибка загрузки'); }
     };

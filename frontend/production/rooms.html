@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Аудитории | Система учёта посещаемости</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background: #f7f7f7; font-family: 'Helvetica Neue', Roboto, Arial, sans-serif; }
+        .main_container { display: flex; min-height: 100vh; }
+        .left_col { background: #2A3F54; width: 230px; min-height: 100vh; position: fixed; left: 0; top: 0; color: #E7E7E7; }
+        .left_col .site_title { color: #fff; font-size: 22px; padding: 15px 10px; display: block; text-decoration: none; }
+        .left_col .site_title i { border: 1px solid #1ABB9C; padding: 5px 8px; border-radius: 50%; margin-right: 10px; }
+        .left_col .profile { padding: 15px 10px; border-bottom: 1px solid #3A4F63; }
+        .left_col .profile_img { width: 40px; height: 40px; border-radius: 50%; background: #1ABB9C; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; float: left; margin-right: 10px; }
+        .left_col .profile_info h4 { margin: 0; font-size: 14px; color: #fff; }
+        .left_col .nav.side-menu { list-style: none; padding: 0; margin: 20px 0; }
+        .left_col .nav.side-menu li a { color: #E7E7E7; padding: 12px 15px; display: block; text-decoration: none; font-size: 14px; }
+        .left_col .nav.side-menu li a i { margin-right: 10px; width: 20px; text-align: center; }
+        .left_col .nav.side-menu li a:hover, .left_col .nav.side-menu li.active a { background: #1ABB9C; color: #fff; }
+        .right_col { margin-left: 230px; width: calc(100% - 230px); padding: 0; }
+        .top_nav { background: #EDEDED; padding: 10px 20px; border-bottom: 1px solid #D9DEE4; display: flex; justify-content: space-between; align-items: center; }
+        .page-content { padding: 20px; }
+        .x_panel { background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .x_title { padding: 15px 20px; border-bottom: 1px solid #E6E9ED; display: flex; justify-content: space-between; align-items: center; }
+        .x_content { padding: 20px; }
+    </style>
+</head>
+<body>
+<div class="main_container">
+    <aside class="left_col">
+        <a href="/admin_dashboard.html" class="site_title"><i class="fas fa-graduation-cap"></i> EduAttend</a>
+        <div class="profile clearfix">
+            <div class="profile_pic"><div class="profile_img">А</div></div>
+            <div class="profile_info"><span>Администратор</span><h4>Администратор</h4></div>
+        </div>
+        <ul class="nav side-menu">
+            <li><a href="/admin_dashboard.html"><i class="fas fa-tachometer-alt"></i> Дашборд</a></li>
+            <li><a href="/users.html"><i class="fas fa-users"></i> Пользователи</a></li>
+            <li><a href="/groups.html"><i class="fas fa-layer-group"></i> Группы</a></li>
+            <li><a href="/schedule.html"><i class="fas fa-calendar-alt"></i> Расписание</a></li>
+            <li class="active"><a href="/rooms.html"><i class="fas fa-door-open"></i> Аудитории</a></li>
+            <li><a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Выход</a></li>
+        </ul>
+    </aside>
+    <div class="right_col">
+        <div class="top_nav">
+            <div><h4 style="margin: 0; color: #2A3F54;"><i class="fas fa-door-open me-2"></i>Управление аудиториями</h4></div>
+            <div>
+                <a href="/admin_dashboard.html" class="btn btn-sm btn-outline-secondary me-2"><i class="fas fa-arrow-left"></i> Назад</a>
+                <button class="btn btn-sm btn-success" onclick="showAddModal()"><i class="fas fa-plus"></i> Добавить аудиторию</button>
+            </div>
+        </div>
+        <div class="page-content">
+            <div class="x_panel">
+                <div class="x_title"><h2><i class="fas fa-list me-2"></i>Список аудиторий</h2><span class="badge bg-secondary" id="roomCount">0</span></div>
+                <div class="x_content">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead><tr><th>ID</th><th>Название</th><th>Действия</th></tr></thead>
+                            <tbody id="roomsTableBody"><tr><td colspan="3" class="text-center text-muted">Загрузка...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно -->
+<div class="modal fade" id="roomModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #2A3F54; color: white;">
+                <h5 class="modal-title" id="modalTitle"><i class="fas fa-plus-circle me-2"></i>Добавить аудиторию</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="roomId">
+                <div class="mb-3">
+                    <label for="roomName" class="form-label">Название аудитории <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="roomName" placeholder="Например: 305" required>
+                </div>
+                <div id="modalError" class="alert alert-danger d-none"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-success" onclick="saveRoom()"><i class="fas fa-save me-1"></i>Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const API_BASE = 'http://127.0.0.1:8001';
+    let rooms = [], roomModal;
+    const token = localStorage.getItem('access_token');
+    if (!token) window.location.href = '/login.html';
+    
+    document.addEventListener('DOMContentLoaded', () => {
+        roomModal = new bootstrap.Modal(document.getElementById('roomModal'));
+        loadRooms();
+    });
+    
+    document.getElementById('logoutBtn').addEventListener('click', e => { e.preventDefault(); localStorage.removeItem('access_token'); window.location.href = '/login.html'; });
+    
+    async function authFetch(url, options = {}) {
+        const res = await fetch(url, { ...options, headers: { ...options.headers, 'Authorization': `Bearer ${token}` } });
+        if (res.status === 401) { localStorage.removeItem('access_token'); window.location.href = '/login.html'; }
+        return res;
+    }
+    
+    async function loadRooms() {
+        try {
+            const res = await authFetch(`${API_BASE}/admin/rooms?limit=100`);
+            rooms = await res.json();
+            renderRooms();
+            document.getElementById('roomCount').textContent = rooms.length;
+        } catch (e) { console.error('Ошибка загрузки аудиторий:', e); }
+    }
+    
+    function renderRooms() {
+        const tbody = document.getElementById('roomsTableBody');
+        if (!rooms.length) { tbody.innerHTML = '<tr><td colspan="3" class="text-center text-muted">Нет аудиторий</td></tr>'; return; }
+        tbody.innerHTML = rooms.map(r => `<tr><td>#${r.id}</td><td><strong>${r.name}</strong></td><td><button class="btn btn-sm btn-outline-primary" onclick="editRoom(${r.id})"><i class="fas fa-edit"></i></button> <button class="btn btn-sm btn-outline-danger" onclick="deleteRoom(${r.id})"><i class="fas fa-trash"></i></button></td></tr>`).join('');
+    }
+    
+    window.showAddModal = () => {
+        document.getElementById('modalTitle').innerHTML = '<i class="fas fa-plus-circle me-2"></i>Добавить аудиторию';
+        document.getElementById('roomId').value = '';
+        document.getElementById('roomName').value = '';
+        document.getElementById('modalError').classList.add('d-none');
+        roomModal.show();
+    };
+    
+    window.editRoom = (id) => {
+        const room = rooms.find(r => r.id === id);
+        if (!room) return;
+        document.getElementById('modalTitle').innerHTML = '<i class="fas fa-edit me-2"></i>Редактировать аудиторию';
+        document.getElementById('roomId').value = room.id;
+        document.getElementById('roomName').value = room.name;
+        document.getElementById('modalError').classList.add('d-none');
+        roomModal.show();
+    };
+    
+    window.saveRoom = async () => {
+        const id = document.getElementById('roomId').value;
+        const name = document.getElementById('roomName').value;
+        if (!name) { document.getElementById('modalError').textContent = 'Введите название аудитории'; document.getElementById('modalError').classList.remove('d-none'); return; }
+        
+        try {
+            if (id) {
+                await authFetch(`${API_BASE}/admin/rooms/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) });
+            } else {
+                await authFetch(`${API_BASE}/admin/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) });
+            }
+            roomModal.hide();
+            loadRooms();
+        } catch (e) { document.getElementById('modalError').textContent = 'Ошибка при сохранении'; document.getElementById('modalError').classList.remove('d-none'); }
+    };
+    
+    window.deleteRoom = async (id) => {
+        if (!confirm('Удалить аудиторию? Занятия в ней останутся без аудитории!')) return;
+        try {
+            await authFetch(`${API_BASE}/admin/rooms/${id}`, { method: 'DELETE' });
+            loadRooms();
+        } catch (e) { alert('Ошибка при удалении. Возможно, аудитория используется в расписании.'); }
+    };
+</script>
+</body>
+</html>

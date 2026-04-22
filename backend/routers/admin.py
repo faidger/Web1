@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from typing import List, Optional
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from database.db import get_db
 from database.db import (
@@ -283,7 +283,6 @@ def delete_room(room_id: int, db: Session = Depends(get_db)):
     room = db.query(DBRoom).filter(DBRoom.id == room_id).first()
     if not room:
         raise HTTPException(404, "Room not found")
-    # Проверка на наличие терминалов или расписания
     terminals = db.query(DBTerminal).filter(DBTerminal.room_id == room_id).first()
     if terminals:
         raise HTTPException(400, "Room has terminals, cannot delete")
@@ -324,7 +323,6 @@ def delete_group(group_id: int, db: Session = Depends(get_db)):
     group = db.query(DBGroup).filter(DBGroup.id == group_id).first()
     if not group:
         raise HTTPException(404, "Group not found")
-    # Проверка на студентов и расписания
     students = db.query(DBStudent).filter(DBStudent.group_id == group_id).first()
     if students:
         raise HTTPException(400, "Group has students, cannot delete")
@@ -335,34 +333,43 @@ def delete_group(group_id: int, db: Session = Depends(get_db)):
 # ---- Управление расписанием ----
 @router.get("/schedule", response_model=List[ScheduleResponse])
 def get_schedule(
-    date: Optional[datetime] = None,
+    date: Optional[str] = None,
     room_id: Optional[int] = None,
     teacher_id: Optional[int] = None,
     group_id: Optional[int] = None,
     db: Session = Depends(get_db)
 ):
     query = db.query(DBSchedule)
+    
     if date:
-        query = query.filter(DBSchedule.lesson_date >= date, DBSchedule.lesson_date < date + timedelta(days=1))
+        try:
+            target_date = datetime.strptime(date, "%Y-%m-%d").date()
+            next_day = target_date + timedelta(days=1)
+            query = query.filter(DBSchedule.lesson_date >= target_date, DBSchedule.lesson_date < next_day)
+        except:
+            pass
+    
     if room_id:
         query = query.filter(DBSchedule.room_id == room_id)
-    if teacher_id:
-        query = query.join(DBTeacherSchedule).filter(DBTeacherSchedule.teacher_id == teacher_id)
+    
     if group_id:
         query = query.join(DBGroupSchedule).filter(DBGroupSchedule.group_id == group_id)
+    
+    if teacher_id:
+        query = query.join(DBTeacherSchedule).filter(DBTeacherSchedule.teacher_id == teacher_id)
+    
     lessons = query.all()
     result = []
     for lesson in lessons:
-        groups = [Group.model_validate(g) for g in lesson.group_schedules]
-        teachers = [TeacherProfile.model_validate(t) for t in lesson.teacher_schedules]
-        room = Room.model_validate(lesson.room)
+        groups = [g.group for g in lesson.group_schedules]
+        teachers = [t.teacher for t in lesson.teacher_schedules]
         result.append(ScheduleResponse(
             id=lesson.id,
             name=lesson.name,
             lesson_date=lesson.lesson_date,
             lesson_number=lesson.lesson_number,
             room_id=lesson.room_id,
-            room=room,
+            room=lesson.room,
             groups=groups,
             teachers=teachers
         ))
@@ -379,27 +386,22 @@ def create_schedule(schedule: ScheduleCreate, db: Session = Depends(get_db)):
     db.add(db_sched)
     db.commit()
     db.refresh(db_sched)
-    # Связи с группами
+    
     for gid in schedule.group_ids:
-        db_group_link = DBGroupSchedule(group_id=gid, lesson_id=db_sched.id)
-        db.add(db_group_link)
+        db.add(DBGroupSchedule(group_id=gid, lesson_id=db_sched.id))
     for tid in schedule.teacher_ids:
-        db_teacher_link = DBTeacherSchedule(teacher_id=tid, lesson_id=db_sched.id)
-        db.add(db_teacher_link)
+        db.add(DBTeacherSchedule(teacher_id=tid, lesson_id=db_sched.id))
     db.commit()
-    # Загрузка связанных объектов для ответа
-    groups = [Group.model_validate(g) for g in db_sched.group_schedules]
-    teachers = [TeacherProfile.model_validate(t) for t in db_sched.teacher_schedules]
-    room = Room.model_validate(db_sched.room)
+    
     return ScheduleResponse(
         id=db_sched.id,
         name=db_sched.name,
         lesson_date=db_sched.lesson_date,
         lesson_number=db_sched.lesson_number,
         room_id=db_sched.room_id,
-        room=room,
-        groups=groups,
-        teachers=teachers
+        room=db_sched.room,
+        groups=[g.group for g in db_sched.group_schedules],
+        teachers=[t.teacher for t in db_sched.teacher_schedules]
     )
 
 @router.patch("/schedule/{lesson_id}", response_model=ScheduleResponse)
@@ -412,7 +414,6 @@ def update_schedule(lesson_id: int, updates: ScheduleUpdate, db: Session = Depen
         if key not in ["group_ids", "teacher_ids"]:
             setattr(lesson, key, value)
     if updates.group_ids is not None:
-        # Удаляем старые связи
         db.query(DBGroupSchedule).filter(DBGroupSchedule.lesson_id == lesson_id).delete()
         for gid in updates.group_ids:
             db.add(DBGroupSchedule(group_id=gid, lesson_id=lesson_id))
@@ -422,22 +423,28 @@ def update_schedule(lesson_id: int, updates: ScheduleUpdate, db: Session = Depen
             db.add(DBTeacherSchedule(teacher_id=tid, lesson_id=lesson_id))
     db.commit()
     db.refresh(lesson)
-    groups = [Group.model_validate(g) for g in lesson.group_schedules]
-    teachers = [TeacherProfile.model_validate(t) for t in lesson.teacher_schedules]
-    room = Room.model_validate(lesson.room)
+    groups = [g.group for g in lesson.group_schedules]
+    teachers = [t.teacher for t in lesson.teacher_schedules]
     return ScheduleResponse(
         id=lesson.id,
         name=lesson.name,
         lesson_date=lesson.lesson_date,
         lesson_number=lesson.lesson_number,
         room_id=lesson.room_id,
-        room=room,
+        room=lesson.room,
         groups=groups,
         teachers=teachers
     )
 
 @router.delete("/schedule/{lesson_id}")
 def delete_schedule(lesson_id: int, db: Session = Depends(get_db)):
+    # Сначала удаляем все связанные записи
+    db.query(DBGroupSchedule).filter(DBGroupSchedule.lesson_id == lesson_id).delete()
+    db.query(DBTeacherSchedule).filter(DBTeacherSchedule.lesson_id == lesson_id).delete()
+    db.query(DBAttendance).filter(DBAttendance.lesson_id == lesson_id).delete()
+    db.query(DBRoomSchedule).filter(DBRoomSchedule.lesson_id == lesson_id).delete()
+    
+    # Теперь удаляем само занятие
     lesson = db.query(DBSchedule).filter(DBSchedule.id == lesson_id).first()
     if not lesson:
         raise HTTPException(404, "Schedule not found")
